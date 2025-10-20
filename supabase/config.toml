@@ -1,0 +1,14 @@
+project_id = "lastfm-playlist-generator"
+
+[api]
+port = 54321
+schemas = ["public", "storage"]
+
+[studio]
+port = 54323
+
+[auth.external.spotify]
+enabled = true
+client_id = "env(SPOTIFY_CLIENT_ID)"
+secret = "env(SPOTIFY_CLIENT_SECRET)"
+redirect_uri = "env(SPOTIFY_REDIRECT_URI)"
