@@ -76,7 +76,7 @@ erDiagram
   }
 
   spotify_tokens {
-    uuid user_id PK FK
+    uuid user_id PK
     text access_token
     text refresh_token
     timestamptz expires_at
@@ -86,7 +86,7 @@ erDiagram
   }
 
   lastfm_credentials {
-    uuid user_id PK FK
+    uuid user_id PK
     text username
     text session_key
     timestamptz created_at
