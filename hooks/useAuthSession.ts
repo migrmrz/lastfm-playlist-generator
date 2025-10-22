@@ -16,7 +16,18 @@ interface UseAuthSessionState {
 
 export function useAuthSession(): UseAuthSessionState {
   const supabase = getBrowserSupabaseClient();
-  const [session, setSession] = useState<Session | null>(null);
+  type ExtendedSession = Session & {
+    provider_token?: string;
+    provider_refresh_token?: string;
+    access_token?: string;
+    expires_at?: number;
+    expires_in?: number;
+    provider?: {
+      scopes?: string;
+    };
+  };
+
+  const [session, setSession] = useState<ExtendedSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const lastPersistedToken = useRef<string | null>(null);
@@ -28,7 +39,7 @@ export function useAuthSession(): UseAuthSessionState {
       .getSession()
       .then(({ data }) => {
         if (!isMounted) return;
-        setSession(data.session);
+        setSession((data.session as ExtendedSession | null) ?? null);
       })
       .catch((err) => {
         console.error('Failed to get existing session', err);
@@ -44,7 +55,7 @@ export function useAuthSession(): UseAuthSessionState {
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+      setSession((nextSession as ExtendedSession | null) ?? null);
     });
 
     return () => {
