@@ -27,3 +27,4 @@ supabase/.branches
 *.log
 dist
 tmp
+.vercel
