@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { requireAuth } from '@/lib/server/authState';
+import type { Database } from '@/supabase/types';
 
 interface LastfmProfilePayload {
   hasCredentials: boolean;
@@ -24,12 +25,19 @@ export async function GET() {
       throw error;
     }
 
+    type LastfmCredentialRow = Pick<
+      Database['public']['Tables']['lastfm_credentials']['Row'],
+      'username' | 'updated_at' | 'created_at'
+    >;
+
+    const credential = data as LastfmCredentialRow | null;
+
     const payload: LastfmProfilePayload = {
-      hasCredentials: Boolean(data?.username),
-      profile: data
+      hasCredentials: Boolean(credential?.username),
+      profile: credential
         ? {
-            username: data.username,
-            lastSyncedAt: data.updated_at ?? data.created_at ?? null
+            username: credential.username,
+            lastSyncedAt: credential.updated_at ?? credential.created_at ?? null
           }
         : null
     };
