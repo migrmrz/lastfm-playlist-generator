@@ -31,14 +31,14 @@ Browser <-> Next.js (app router, server actions, API routes)
   - `services/tokenStore.ts`: Persists encrypted Spotify tokens into Supabase.
   - `crypto/tokenCipher.ts`: AES-256-GCM encryption utilities using `TOKENS_ENCRYPTION_KEY`.
 - `app/(api)/status/route.ts`: Lightweight health endpoint for observability pings.
-- `app/(api)/auth/callback/spotify/route.ts`: Handles Spotify redirect, uses Supabase auth helpers to exchange auth code, writes encrypted tokens, and redirects to `/builder`.
+- `app/auth/callback/spotify/page.tsx`: Client transition page that lets Supabase finalize the OAuth hash and then routes to `/builder` (or back home with an error).
 - `supabase/migrations/`: SQL migrations establishing tables, triggers, and RLS policies.
 - `tests/`: Jest environment with unit specs in `tests/lib` and placeholder integration suites under `tests/integration`.
 
 ## Data Flow
 1. Visitor hits `/` and loads `HomePage`, which renders `WelcomePanel`.
 2. `useAuthSession` requests existing session via Supabase. If not authenticated, user clicks “Connect Spotify.”
-3. The hook composes OAuth state (`encodeSpotifyState`) and calls `supabase.auth.signInWithOAuth`. Spotify authenticates the user and redirects back to `/api/auth/callback/spotify`.
+3. The hook composes OAuth state (`encodeSpotifyState`) and calls `supabase.auth.signInWithOAuth`. Spotify authenticates the user and redirects back to `/auth/callback/spotify`.
 4. The Spotify callback exchanges the auth code (`supabase.auth.exchangeCodeForSession`), retrieves provider tokens, encrypts them, and stores them in `public.spotify_tokens`.
 5. Last.fm authentication redirects through `/api/auth/callback/lastfm`, which calls `auth.getSession` on the Last.fm API and upserts the session key + username into `public.lastfm_credentials`.
 6. `/api/playlist/preview` combines both stores: it checks the signed-in Supabase user, looks up their Last.fm credentials, fetches top tracks via `user.gettoptracks`, and returns the preview. If credentials are missing or the API fails, it responds with guidance/fallback messaging.

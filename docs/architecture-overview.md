@@ -38,7 +38,7 @@ flowchart LR
 
 | Route | Responsibility |
 | --- | --- |
-| `/api/auth/callback/spotify` | Exchanges the Supabase OAuth code, encrypts Spotify tokens (`lib/crypto/tokenCipher.ts`), and stores them in `public.spotify_tokens`. |
+| `/auth/callback/spotify` | Finishes the Supabase OAuth redirect, strips the auth hash, and routes users to `/builder` or back home with an error. |
 | `/api/auth/store-spotify-tokens` | Accepts bearer auth, encrypts Spotify tokens, and persists them (used by `useAuthSession`). |
 | `/api/lastfm/login` | Requires a Supabase access token, returns a signed state token used to build the Last.fm authorize URL (client combines with `NEXT_PUBLIC_APP_URL`). |
 | `/api/auth/callback/lastfm` | Verifies the signed state, exchanges the Last.fm token for a session key, stores it in `public.lastfm_credentials`, and revalidates `/builder`. |

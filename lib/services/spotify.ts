@@ -76,6 +76,6 @@ export function decodeSpotifyState(serialized: string): SpotifyAuthState | null 
 }
 
 export function getSpotifyRedirectUri(origin: string): string {
-  const fallback = '/api/auth/callback/spotify';
+  const fallback = '/auth/callback/spotify';
   return `${origin.replace(/\/$/, '')}${fallback}`;
 }

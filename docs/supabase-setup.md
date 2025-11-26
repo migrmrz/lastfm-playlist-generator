@@ -65,7 +65,7 @@ supabase start # launches local Postgres + Auth
 npm run dev    # starts Next.js on http://localhost:3000
 ```
 - Once the containers are running, `supabase status` will report healthy services.
-- During development, Supabase Auth will handle Spotify OAuth redirects via the Next.js route `/api/auth/callback/spotify`.
+- During development, Supabase Auth will handle Spotify OAuth redirects via the Next.js page `/auth/callback/spotify`.
 - Inspect `public.spotify_tokens` to confirm encrypted blobs are written with the current user’s UUID.
 
 ## 7. Verify OAuth Callback in Staging
