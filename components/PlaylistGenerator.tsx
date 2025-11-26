@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useAuthSession } from '@/hooks/useAuthSession';
+import { useLastfmProfile } from '@/hooks/useLastfmProfile';
 
 type TimeRange =
   | '7day'
@@ -23,21 +24,44 @@ const RANGE_LABELS: Record<TimeRange, string> = {
 
 const RANGE_OPTIONS: TimeRange[] = ['7day', '1month', '3month', '6month', '12month', 'overall'];
 
-export interface PlaylistGeneratorProps {
-  hasLastfmCredentials: boolean;
+function formatLastSynced(timestamp: string | null) {
+  if (!timestamp) {
+    return 'just now';
+  }
+
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    }).format(new Date(timestamp));
+  } catch (error) {
+    console.error('Failed to format Last.fm sync time', error);
+    return new Date(timestamp).toLocaleString();
+  }
 }
 
-export function PlaylistGenerator({ hasLastfmCredentials }: PlaylistGeneratorProps) {
+export function PlaylistGenerator() {
   const { session } = useAuthSession();
+  const {
+    hasCredentials,
+    loading: lastfmStatusLoading,
+    profile,
+    error: lastfmStatusError
+  } = useLastfmProfile();
   const [range, setRange] = useState<TimeRange>('1month');
   const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'success'>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [lastfmAuthUrl, setLastfmAuthUrl] = useState<string | null>(null);
-  const [lastfmLoading, setLastfmLoading] = useState(false);
+  const [lastfmLinkLoading, setLastfmLinkLoading] = useState(false);
 
   useEffect(() => {
-    if (hasLastfmCredentials) {
+    if (lastfmStatusLoading) {
+      return;
+    }
+
+    if (hasCredentials) {
       setLastfmAuthUrl(null);
+      setLastfmLinkLoading(false);
       return;
     }
 
@@ -46,7 +70,7 @@ export function PlaylistGenerator({ hasLastfmCredentials }: PlaylistGeneratorPro
       return;
     }
 
-    setLastfmLoading(true);
+    setLastfmLinkLoading(true);
     fetch('/api/lastfm/login', {
       headers: {
         Authorization: `Bearer ${accessToken}`
@@ -67,8 +91,8 @@ export function PlaylistGenerator({ hasLastfmCredentials }: PlaylistGeneratorPro
         setLastfmAuthUrl(url.toString());
       })
       .catch(() => setLastfmAuthUrl(null))
-      .finally(() => setLastfmLoading(false));
-  }, [hasLastfmCredentials, session?.access_token]);
+      .finally(() => setLastfmLinkLoading(false));
+  }, [hasCredentials, lastfmStatusLoading, session?.access_token]);
 
   async function handleGenerate() {
     setStatus('loading');
@@ -102,12 +126,28 @@ export function PlaylistGenerator({ hasLastfmCredentials }: PlaylistGeneratorPro
       console.error('Failed to generate playlist preview', err);
       setStatus('error');
       setMessage(
-        hasLastfmCredentials
+        hasCredentials
           ? 'Unable to fetch top tracks automatically. Try again in a moment.'
           : 'Fetching from Last.fm is unavailable. Connect your account or use Spotify recent plays as fallback.'
       );
     }
   }
+
+  const lastfmConnectionNotice = useMemo(() => {
+    if (lastfmStatusLoading) {
+      return 'Checking Last.fm connection…';
+    }
+
+    if (hasCredentials && profile) {
+      return `Connected as ${profile.username}. Last synced ${formatLastSynced(profile.lastSyncedAt)}.`;
+    }
+
+    if (!hasCredentials) {
+      return 'Last.fm is not connected. Link your account to unlock personalized presets.';
+    }
+
+    return null;
+  }, [hasCredentials, lastfmStatusLoading, profile]);
 
   return (
     <section className="space-y-6">
@@ -153,17 +193,29 @@ export function PlaylistGenerator({ hasLastfmCredentials }: PlaylistGeneratorPro
             {status === 'loading' ? 'Generating…' : 'Generate playlist preview'}
           </button>
 
-          {!hasLastfmCredentials ? (
+          {!hasCredentials ? (
             <button
               type="button"
               className="w-full rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-emerald-400 hover:text-emerald-200 disabled:cursor-not-allowed disabled:text-slate-500"
               onClick={() => lastfmAuthUrl && (window.location.href = lastfmAuthUrl)}
-              disabled={lastfmLoading || !lastfmAuthUrl}
+              disabled={lastfmLinkLoading || !lastfmAuthUrl}
             >
-              {lastfmLoading ? 'Loading Last.fm link…' : 'Connect Last.fm'}
+              {lastfmLinkLoading ? 'Loading Last.fm link…' : 'Connect Last.fm'}
             </button>
           ) : null}
         </div>
+
+        {lastfmConnectionNotice ? (
+          <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3 text-xs uppercase tracking-wide text-slate-300">
+            {lastfmConnectionNotice}
+          </div>
+        ) : null}
+
+        {lastfmStatusError ? (
+          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">
+            {lastfmStatusError}
+          </div>
+        ) : null}
 
         {status === 'success' && message ? (
           <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-200">
@@ -175,7 +227,7 @@ export function PlaylistGenerator({ hasLastfmCredentials }: PlaylistGeneratorPro
             {message}
           </div>
         ) : null}
-        {!hasLastfmCredentials ? (
+        {!hasCredentials ? (
           <div className="space-y-2 text-xs text-slate-400">
             <p>
               Connect Last.fm to use your personal top tracks. Until then, we can seed playlists with
