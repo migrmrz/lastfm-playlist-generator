@@ -1,7 +1,7 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
-import { requireAuth } from '@/lib/server/authState';
 import type { Database } from '@/supabase/types';
+import { getServiceSupabaseClient } from '@/lib/supabaseServerClient';
 
 interface LastfmProfilePayload {
   hasCredentials: boolean;
@@ -11,14 +11,29 @@ interface LastfmProfilePayload {
   } | null;
 }
 
-export async function GET() {
-  try {
-    const { user, supabase } = await requireAuth();
+export async function GET(request: NextRequest) {
+  const authHeader = request.headers.get('authorization') ?? '';
+  const accessToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
 
-    const { data, error } = await supabase
+  if (!accessToken) {
+    return NextResponse.json({ hasCredentials: false }, { status: 401 });
+  }
+
+  try {
+    const serviceClient = getServiceSupabaseClient();
+    const {
+      data: userResponse,
+      error: userError
+    } = await serviceClient.auth.getUser(accessToken);
+
+    if (userError || !userResponse?.user) {
+      return NextResponse.json({ hasCredentials: false }, { status: 401 });
+    }
+
+    const { data, error } = await serviceClient
       .from('lastfm_credentials')
       .select('username, updated_at, created_at')
-      .eq('user_id', user.id)
+      .eq('user_id', userResponse.user.id)
       .maybeSingle();
 
     if (error) {
@@ -44,10 +59,6 @@ export async function GET() {
 
     return NextResponse.json(payload);
   } catch (error) {
-    if (error instanceof Error && error.message === 'auth_missing') {
-      return NextResponse.json({ hasCredentials: false }, { status: 401 });
-    }
-
     console.error('Failed to load Last.fm profile status', error);
     return NextResponse.json({ hasCredentials: false }, { status: 500 });
   }

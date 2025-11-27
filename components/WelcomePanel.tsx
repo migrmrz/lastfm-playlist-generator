@@ -12,7 +12,7 @@ export function WelcomePanel() {
     loading: lastfmLoading,
     profile: lastfmProfile,
     error: lastfmError
-  } = useLastfmProfile();
+  } = useLastfmProfile(session?.access_token);
 
   if (loading) {
     return <p className="text-sm text-slate-300">Checking your session…</p>;

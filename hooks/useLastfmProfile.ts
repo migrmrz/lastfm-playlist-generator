@@ -15,7 +15,7 @@ interface LastfmProfileState {
   error: string | null;
 }
 
-export function useLastfmProfile(): LastfmProfileState {
+export function useLastfmProfile(accessToken?: string | null): LastfmProfileState {
   const [loading, setLoading] = useState(true);
   const [hasCredentials, setHasCredentials] = useState(false);
   const [profile, setProfile] = useState<LastfmProfileDetails | null>(null);
@@ -24,12 +24,23 @@ export function useLastfmProfile(): LastfmProfileState {
   const lastfmSignal = searchParams?.get('lastfm') ?? null;
 
   useEffect(() => {
+    if (!accessToken) {
+      setHasCredentials(false);
+      setProfile(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     async function fetchStatus() {
       try {
         setLoading(true);
         const response = await fetch('/api/profile/lastfm', {
           credentials: 'include',
-          cache: 'no-store'
+          cache: 'no-store',
+          headers: {
+            Authorization: `Bearer ${accessToken}`
+          }
         });
 
         if (response.status === 401) {
@@ -61,7 +72,7 @@ export function useLastfmProfile(): LastfmProfileState {
     }
 
     fetchStatus().catch(() => setLoading(false));
-  }, [lastfmSignal]);
+  }, [accessToken, lastfmSignal]);
 
   return { hasCredentials, loading, profile, error };
 }

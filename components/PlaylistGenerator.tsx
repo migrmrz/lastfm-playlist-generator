@@ -47,7 +47,7 @@ export function PlaylistGenerator() {
     loading: lastfmStatusLoading,
     profile,
     error: lastfmStatusError
-  } = useLastfmProfile();
+  } = useLastfmProfile(session?.access_token);
   const [range, setRange] = useState<TimeRange>('1month');
   const [status, setStatus] = useState<'idle' | 'loading' | 'error' | 'success'>('idle');
   const [message, setMessage] = useState<string | null>(null);
