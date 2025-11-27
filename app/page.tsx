@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 import { WelcomePanel } from '@/components/WelcomePanel';
 
@@ -12,7 +13,9 @@ export default function HomePage() {
           playlists in a few clicks.
         </p>
       </header>
-      <WelcomePanel />
+      <Suspense fallback={<p className="text-sm text-slate-300">Preparing your dashboard…</p>}>
+        <WelcomePanel />
+      </Suspense>
       <div className="space-y-3 text-sm text-slate-400">
         <p>
           Curious how it works? Read the{' '}
