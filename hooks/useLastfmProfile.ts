@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 interface LastfmProfileDetails {
   username: string;
@@ -19,12 +20,16 @@ export function useLastfmProfile(): LastfmProfileState {
   const [hasCredentials, setHasCredentials] = useState(false);
   const [profile, setProfile] = useState<LastfmProfileDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const lastfmSignal = searchParams?.get('lastfm') ?? null;
 
   useEffect(() => {
     async function fetchStatus() {
       try {
+        setLoading(true);
         const response = await fetch('/api/profile/lastfm', {
-          credentials: 'include'
+          credentials: 'include',
+          cache: 'no-store'
         });
 
         if (response.status === 401) {
@@ -56,7 +61,7 @@ export function useLastfmProfile(): LastfmProfileState {
     }
 
     fetchStatus().catch(() => setLoading(false));
-  }, []);
+  }, [lastfmSignal]);
 
   return { hasCredentials, loading, profile, error };
 }
