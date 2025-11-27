@@ -31,6 +31,7 @@ Browser <-> Next.js (app router, server actions, API routes)
   - `services/tokenStore.ts`: Persists encrypted Spotify tokens into Supabase.
   - `crypto/tokenCipher.ts`: AES-256-GCM encryption utilities using `TOKENS_ENCRYPTION_KEY`.
 - `app/(api)/status/route.ts`: Lightweight health endpoint for observability pings.
+- `components/SpotifyHashRedirect.tsx`: Detects when Supabase dumps Spotify tokens in the URL hash (e.g., on `/`) and reroutes the browser through `/auth/callback/spotify` so the flow can complete.
 - `app/auth/callback/spotify/page.tsx`: Client transition page that lets Supabase finalize the OAuth hash and then routes to `/builder` (or back home with an error).
 - `supabase/migrations/`: SQL migrations establishing tables, triggers, and RLS policies.
 - `tests/`: Jest environment with unit specs in `tests/lib` and placeholder integration suites under `tests/integration`.

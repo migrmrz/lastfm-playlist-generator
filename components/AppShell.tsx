@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense, type ReactNode } from 'react';
 
 import { SiteHeader } from './SiteHeader';
+import { SpotifyHashRedirect } from './SpotifyHashRedirect';
 
 interface AppShellProps {
   children: ReactNode;
@@ -10,6 +11,9 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      <Suspense fallback={null}>
+        <SpotifyHashRedirect />
+      </Suspense>
       <Suspense fallback={null}>
         <SiteHeader />
       </Suspense>
