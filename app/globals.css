@@ -18,3 +18,72 @@ body {
 * {
   box-sizing: border-box;
 }
+
+.sync-bridge {
+  position: relative;
+  width: min(480px, 70%);
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #d92323, #facc15, #1db954);
+  overflow: hidden;
+  opacity: 0.4;
+}
+
+.sync-bridge[data-active='true'] {
+  opacity: 1;
+}
+
+.sync-bridge-dash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  transform: translateX(-100%);
+}
+
+.sync-bridge[data-active='true'] .sync-bridge-dash {
+  animation: bridgeDash 2.4s linear infinite;
+}
+
+.sync-bridge-pulse {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #1db954;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  box-shadow: 0 0 0 rgba(29, 185, 84, 0.55);
+}
+
+.sync-bridge[data-active='true'] .sync-bridge-pulse {
+  animation: bridgePulse 2.6s ease-in-out infinite;
+  opacity: 1;
+}
+
+@keyframes bridgeDash {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes bridgePulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.6;
+    box-shadow: 0 0 0 rgba(29, 185, 84, 0.45);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+    box-shadow: 0 0 40px rgba(29, 185, 84, 0.45);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+}

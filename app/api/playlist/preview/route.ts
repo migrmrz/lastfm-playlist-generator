@@ -2,20 +2,12 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { fetchTopTracks } from '@/lib/services/lastfm';
 import { getServiceSupabaseClient } from '@/lib/supabaseServerClient';
-
-const RANGE_LABELS: Record<string, string> = {
-  '7day': 'Last 7 days',
-  '1month': 'Last 30 days',
-  '3month': 'Last 90 days',
-  '6month': 'Last 180 days',
-  '12month': 'Last 365 days',
-  overall: 'All time'
-};
+import { LASTFM_RANGE_LABELS, isValidLastfmRange, type LastfmTimeRange } from '@/lib/services/presets';
 
 export async function POST(request: NextRequest) {
-  const { range } = (await request.json().catch(() => ({}))) as { range?: string };
+  const { range } = (await request.json().catch(() => ({}))) as { range?: LastfmTimeRange };
 
-  if (!range || !(range in RANGE_LABELS)) {
+  if (!range || !isValidLastfmRange(range)) {
     return NextResponse.json({ error: 'invalid_range' }, { status: 400 });
   }
 
@@ -59,7 +51,7 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({
-      preview: `Top tracks for ${RANGE_LABELS[range]}\n${previewLines.join('\n')}`,
+      preview: `Top tracks for ${LASTFM_RANGE_LABELS[range]}\n${previewLines.join('\n')}`,
       tracks
     });
   } catch (err) {

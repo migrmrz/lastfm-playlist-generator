@@ -1,0 +1,171 @@
+<svg width="1440" height="900" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Playlist bridge mockup</title>
+  <desc id="desc">Split view mock showing Last.fm source connected to Spotify destination with animated sync pulse.</desc>
+  <defs>
+    <linearGradient id="bg-gradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b0d17" />
+      <stop offset="100%" stop-color="#06070e" />
+    </linearGradient>
+    <linearGradient id="lastfm-button" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff5656" />
+      <stop offset="100%" stop-color="#d92323" />
+    </linearGradient>
+    <linearGradient id="spotify-button" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2fd566" />
+      <stop offset="100%" stop-color="#1db954" />
+    </linearGradient>
+    <linearGradient id="connection-line" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#d92323" />
+      <stop offset="50%" stop-color="#facc15" />
+      <stop offset="100%" stop-color="#1db954" />
+    </linearGradient>
+    <radialGradient id="pulse" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(47,213,102,0.65)" />
+      <stop offset="100%" stop-color="rgba(47,213,102,0)" />
+    </radialGradient>
+    <filter id="card-shadow" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="20" stdDeviation="30" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+    <style><![CDATA[
+      text {
+        font-family: 'Inter', 'Space Grotesk', 'Segoe UI', sans-serif;
+        letter-spacing: 0.02em;
+      }
+      .section-label {
+        font-size: 14px;
+        fill: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+      }
+      .section-title {
+        font-size: 32px;
+        font-weight: 600;
+        fill: #f8fafc;
+      }
+      .body {
+        font-size: 18px;
+        fill: #cbd5f5;
+      }
+      .note {
+        font-size: 15px;
+        fill: #a3b5d5;
+      }
+      .button-text {
+        font-size: 16px;
+        font-weight: 600;
+        fill: #f1f5f9;
+        dominant-baseline: middle;
+      }
+      .pill {
+        font-size: 14px;
+        fill: #d6e1ff;
+      }
+      .pulse-ring {
+        animation: syncPulse 2.8s ease-in-out infinite;
+      }
+      .line-dash {
+        stroke-dasharray: 12 12;
+        animation: dashMove 4s linear infinite;
+      }
+      @keyframes syncPulse {
+        0% { r: 20px; opacity: 0.35; }
+        50% { r: 70px; opacity: 0; }
+        100% { r: 20px; opacity: 0; }
+      }
+      @keyframes dashMove {
+        0% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: -120; }
+      }
+    ]]></style>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg-gradient)" />
+
+  <!-- soft vignette -->
+  <ellipse cx="720" cy="450" rx="650" ry="360" fill="rgba(255,255,255,0.02)" />
+
+  <!-- page title -->
+  <text class="section-label" x="720" y="80" text-anchor="middle">Playlist builder</text>
+  <text class="section-title" x="720" y="124" text-anchor="middle">Connect your source and destinations</text>
+  <text class="body" x="720" y="162" text-anchor="middle">Last.fm presets feed into Spotify today, with room for more platforms tomorrow.</text>
+
+  <!-- dividing line -->
+  <rect x="719" y="210" width="2" height="480" fill="#1f2937" opacity="0.6" />
+
+  <!-- Source Card -->
+  <g filter="url(#card-shadow)" transform="translate(180 220)">
+    <rect width="460" height="440" rx="36" fill="#141826" stroke="rgba(255,255,255,0.05)" />
+    <text class="section-label" x="40" y="60">Source</text>
+    <text class="section-title" x="40" y="108">Last.fm Library</text>
+    <text class="body" x="40" y="148">Choose a preset, then authenticate once to stream your scrobbles.</text>
+
+    <!-- Last.fm logo -->
+    <rect x="348" y="60" width="72" height="72" rx="18" fill="#050505" opacity="0.2" />
+    <image href="assets/lastfm-logo.png" x="348" y="60" width="72" height="72" preserveAspectRatio="xMidYMid meet" />
+
+    <!-- connection button -->
+    <g transform="translate(40 184)">
+      <rect width="260" height="58" rx="16" fill="url(#lastfm-button)" />
+      <text class="button-text" x="60" y="29" dominant-baseline="middle">Connected to Last.fm</text>
+      <circle cx="32" cy="29" r="12" fill="rgba(0,0,0,0.25)" stroke="rgba(255,255,255,0.25)" />
+      <path d="M26 29l4 4 8-9" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text class="note" x="40" y="268">Scrobbling as @visual-muser</text>
+
+    <!-- preset selector -->
+    <text class="section-label" x="40" y="314">Preset</text>
+    <g transform="translate(40 330)">
+      <rect width="380" height="70" rx="20" fill="#0e101a" stroke="rgba(255,255,255,0.08)" />
+      <text class="body" x="24" y="42">Last 30 days • Top tracks</text>
+      <rect x="320" y="22" width="28" height="28" rx="12" fill="#1f2434" />
+      <path d="M328 34l8 8 8-8" stroke="#cbd5f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text class="note" x="40" y="420">Same presets as the builder: 7, 30, 90, 180, 365 days or all-time.</text>
+  </g>
+
+  <!-- Destination Card -->
+  <g filter="url(#card-shadow)" transform="translate(800 220)">
+    <rect width="460" height="440" rx="36" fill="#121524" stroke="rgba(255,255,255,0.05)" />
+    <text class="section-label" x="40" y="60">Destinations</text>
+    <text class="section-title" x="40" y="108">Spotify &amp; beyond</text>
+    <text class="body" x="40" y="148">Review connected services and trigger a sync whenever you are ready.</text>
+
+    <!-- Spotify tile -->
+    <g transform="translate(40 190)">
+      <rect width="380" height="120" rx="26" fill="#0d111b" stroke="rgba(255,255,255,0.08)" />
+      <rect x="30" y="24" width="72" height="72" rx="18" fill="#050505" opacity="0.25" />
+      <image href="assets/spotify-icon.png" x="30" y="24" width="72" height="72" preserveAspectRatio="xMidYMid meet" />
+      <text class="body" x="120" y="50">Spotify Premium</text>
+      <text class="note" x="120" y="80">Connected • 2 playlists ready</text>
+      <g transform="translate(220 34)">
+        <rect width="140" height="48" rx="14" fill="url(#spotify-button)" />
+        <text class="button-text" x="70" y="24" text-anchor="middle" dominant-baseline="middle">Sync queue</text>
+      </g>
+    </g>
+
+    <!-- placeholder tile -->
+    <g transform="translate(40 330)">
+      <rect width="380" height="84" rx="20" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" stroke-dasharray="10 10" />
+      <text class="note" x="30" y="52">Add another destination (Apple Music, YouTube…)</text>
+      <circle cx="340" cy="42" r="18" fill="rgba(255,255,255,0.06)" />
+      <path d="M340 34v16M332 42h16" stroke="#cbd5f5" stroke-width="3" stroke-linecap="round" />
+    </g>
+  </g>
+
+  <!-- Connection flow -->
+  <g transform="translate(0 0)">
+    <path d="M640 360 C710 360 730 360 780 360" stroke="url(#connection-line)" stroke-width="6" fill="none" class="line-dash" stroke-linecap="round" />
+    <path d="M770 350l20 10-20 10" fill="#1db954" opacity="0.9" />
+    <circle class="pulse-ring" cx="740" cy="360" r="20" fill="url(#pulse)" />
+    <circle cx="740" cy="360" r="10" fill="#1db954" />
+    <text class="note" x="708" y="310" text-anchor="middle">Sync in progress</text>
+  </g>
+
+  <!-- timeline chips -->
+  <g transform="translate(420 690)">
+    <rect width="600" height="70" rx="22" fill="#11131f" stroke="rgba(255,255,255,0.04)" />
+    <circle cx="50" cy="35" r="10" fill="#d92323" />
+    <text class="note" x="70" y="40">Preset refreshed 2 min ago</text>
+    <circle cx="280" cy="35" r="10" fill="#1db954" />
+    <text class="note" x="300" y="40">Next sync scheduled 5:30 PM</text>
+  </g>
+</svg>
